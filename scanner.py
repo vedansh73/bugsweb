@@ -137,7 +137,6 @@ def audit_target(host: str, scope_path: str = "scope.txt", bypass_scope: bool = 
     rand_status, rand_len = get_random_404_signature(base_url)
     hdrs = {k.lower(): v for k, v in home.headers.items()}
 
-    # 1. Missing headers (marked likely low-value noise unless tied to an impact)
     missing = [
         h for h in ("strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options")
         if h not in hdrs
@@ -154,7 +153,6 @@ def audit_target(host: str, scope_path: str = "scope.txt", bypass_scope: bool = 
             "remediation": "Add CSP, HSTS, X-Frame-Options, and X-Content-Type-Options at web server/CDN level.",
         })
 
-    # 2. CORS check with arbitrary origin reflection
     evil_origin = "https://evil-check.example"
     try:
         cors_r = requests.get(base_url, headers={**HEADERS, "Origin": evil_origin}, timeout=8)
@@ -174,7 +172,6 @@ def audit_target(host: str, scope_path: str = "scope.txt", bypass_scope: bool = 
     except requests.RequestException:
         pass
 
-    # 3. Sensitive paths
     for p in SENSITIVE_PATHS:
         url = urljoin(base_url + "/", p.lstrip("/"))
         try:
@@ -194,7 +191,6 @@ def audit_target(host: str, scope_path: str = "scope.txt", bypass_scope: bool = 
                 "remediation": "Block access to sensitive files/directories and rotate any exposed secrets immediately.",
             })
 
-    # 4. Public discovery paths (informational)
     for p in PUBLIC_PATHS:
         url = urljoin(base_url + "/", p.lstrip("/"))
         try:
@@ -212,7 +208,6 @@ def audit_target(host: str, scope_path: str = "scope.txt", bypass_scope: bool = 
                 "remediation": "Ensure no internal/restricted endpoints are disclosed in public metadata files.",
             })
 
-    # 5. Direct DB port signals
     findings.extend(check_db_ports(ips))
 
     json_p, md_p = save_reports(target, ips, findings)
