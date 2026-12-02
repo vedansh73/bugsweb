@@ -1,0 +1,4 @@
+# Authorized targets (one per line)
+# Use *.example.com to allow subdomains of example.com
+example.com
+*.example.com
