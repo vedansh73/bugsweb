@@ -1,3 +1,4 @@
+Markdown
 # bugsweb
 
 Authorized web reconnaissance, false-positive / noise filtering, and structured JSON + Markdown reporting tool in Python.
@@ -16,3 +17,38 @@ Authorized web reconnaissance, false-positive / noise filtering, and structured 
 ```bash
 cd ~/bugsweb
 pip install requests
+Commands & Usage
+1. Add Authorized Targets to scope.txt
+Plaintext
+example.com
+*.example.com
+teachwithx.vedx.workers.dev
+2. Run Scan Using scope.txt
+Bash
+cd ~/bugsweb && python3 scanner.py teachwithx.vedx.workers.dev
+3. Run Scan Without Editing scope.txt (--no-scope)
+Bash
+cd ~/bugsweb && python3 scanner.py teachwithx.vedx.workers.dev --no-scope
+4. Run Scan Using a Custom Scope File (--scope)
+Bash
+cd ~/bugsweb && python3 scanner.py target.example.com --scope custom_scope.txt
+5. View Generated Reports
+Bash
+# List generated reports
+ls -lh ~/bugsweb/reports/
+
+# View latest Markdown report
+cat "$(ls -t ~/bugsweb/reports/*.md | head -n 1)"
+
+# View latest JSON report
+cat "$(ls -t ~/bugsweb/reports/*.json | head -n 1)"
+6. Update GitHub Repository
+Bash
+cd ~/bugsweb && git status && git add . && git commit -m "Update scanner, reporter, and README" && git push
+Notes & Safe Testing
+Test only targets where you have explicit authorization or an active bug bounty program scope.
+
+Automated checks highlight potential signals and misconfigurations—always verify real impact manually and avoid destructive testing or unauthorized access.
+
+
+*Verification:* `~/bugsweb/README.md` save karne ke baad `cat ~/bugsweb/README.md` chala
