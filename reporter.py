@@ -15,28 +15,32 @@ def save_reports(
     json_path = Path(out_dir) / f"{base}.json"
     md_path = Path(out_dir) / f"{base}.md"
 
+    actionable = [f for f in findings if not f.get("likely_false_positive")]
     payload = {
         "generated_utc": datetime.now(timezone.utc).isoformat(),
         "target": target,
         "resolved_ips": resolved_ips,
-        "findings_count": len(findings),
+        "total_findings": len(findings),
+        "actionable_candidates": len(actionable),
         "findings": findings,
     }
     json_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     lines = [
-        f"# Bug Bounty Assessment Report: {target}",
+        f"# Security Assessment Report: {target}",
         f"- **Generated (UTC):** {payload['generated_utc']}",
         f"- **Resolved IPs:** {', '.join(resolved_ips) if resolved_ips else 'N/A'}",
-        f"- **Total Candidate Findings:** {len(findings)}",
+        f"- **Total Signals:** {len(findings)} | **Actionable Candidates:** {len(actionable)}",
         "",
     ]
     for idx, f in enumerate(findings, 1):
+        fp_tag = "Likely False-Positive / Noise" if f.get("likely_false_positive") else "Candidate Signal (Verify Impact)"
         lines.extend([
-            f"## {idx}. {f['title']} [{f['confidence']}]",
-            f"- **URL / Endpoint:** `{f['url']}`",
-            f"- **Validation Note:** {f['validation_note']}",
+            f"## {idx}. {f['title']} [{f['severity']} | {fp_tag}]",
+            f"- **Target / Endpoint:** `{f['url']}`",
+            f"- **Why It Triggered / Validation:** {f['validation_note']}",
             f"- **Evidence:** {f['evidence']}",
+            f"- **How to Confirm Valid Bug:** {f['verification_steps']}",
             f"- **Remediation:** {f['remediation']}",
             "",
         ])
